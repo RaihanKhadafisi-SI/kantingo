@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminPesananController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KantinController;
 use App\Http\Controllers\KatalogController;
@@ -32,6 +33,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::resource('kantin', KantinController::class)
         ->only(['index', 'store', 'update', 'destroy']);
+
+    Route::get('/admin/pesanan', [AdminPesananController::class, 'index'])->name('admin-pesanan.index');
+    Route::get('/admin/pesanan/{pesanan}', [AdminPesananController::class, 'show'])->name('admin-pesanan.show');
 });
 
 // Halaman untuk admin dan penjual
