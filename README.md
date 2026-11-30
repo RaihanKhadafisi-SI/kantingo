@@ -1,58 +1,107 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Kantin Go
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web pemesanan makanan kantin. Pembeli dapat memilih menu dari berbagai kantin, memasukkannya ke keranjang, lalu memesan. Penjual mengelola menu dan memproses pesanan yang masuk, sedangkan admin mengelola seluruh data dan memantau semua pesanan.
 
-## About Laravel
+Dibuat sebagai tugas mata kuliah **Startup Digital**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Pembuat
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Nama: Raihan Khadafi
+- NIM: 2330407022
+- Program Studi: Sistem Informasi, Fakultas Ekonomi dan Bisnis Islam
+- Kampus: UIN Mahmud Yunus Batusangkar
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Fitur
 
-## Learning Laravel
+Aplikasi memiliki tiga peran (role) dengan hak akses berbeda.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Admin
+- Dashboard statistik: total pesanan, total pendapatan, jumlah kantin, jumlah menu, pesanan terbaru, dan menu terlaris
+- Mengelola data kategori (tambah, ubah, hapus)
+- Mengelola data kantin, termasuk unggah foto
+- Mengelola data menu
+- Melihat semua pesanan, dengan filter status, filter kantin, dan pencarian kode pesanan atau nama pembeli, serta halaman detail pesanan
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Penjual
+- Dashboard statistik kantin sendiri: pesanan baru, sedang diproses, selesai, dan total pendapatan
+- Mengelola menu kantin
+- Menerima pesanan masuk dan mengubah statusnya (menunggu, diproses, siap, selesai) atau membatalkannya
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### Pembeli
+- Dashboard ringkasan pesanan dan total belanja
+- Melihat katalog menu
+- Keranjang belanja (tambah, ubah jumlah, hapus, kosongkan)
+- Membuat pesanan beserta catatan, melihat riwayat dan detail pesanan, serta membatalkan pesanan
 
-## Agentic Development
+## Teknologi
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- Laravel 13 (PHP 8.4) dengan Laravel Breeze untuk autentikasi
+- MySQL
+- AdminLTE 3 (Bootstrap 4) dan Font Awesome untuk tampilan
+- Blade sebagai template
+
+## Struktur Database
+
+| Tabel | Keterangan |
+|---|---|
+| users | Data pengguna dan role (admin, penjual, pembeli) |
+| kategori | Kategori menu |
+| kantin | Data kantin, dimiliki oleh satu penjual |
+| menu | Daftar menu per kantin beserta harga, stok, dan foto |
+| pesanan | Data pesanan: kode, pembeli, kantin, total, status, catatan |
+| detail_pesanan | Rincian item dalam setiap pesanan |
+
+Status pesanan: `menunggu`, `diproses`, `siap`, `selesai`, `dibatalkan`.
+
+## Cara Menjalankan
+
+Prasyarat: PHP 8.2 atau lebih baru, Composer, Node.js, dan MySQL (misalnya melalui Laragon).
 
 ```bash
-composer require laravel/boost --dev
+git clone https://github.com/RaihanKhadafisi-SI/kantingo.git
+cd kantingo
 
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buat database kosong bernama `kantingo`, lalu sesuaikan pengaturan database di file `.env`:
 
-## Contributing
+```
+DB_DATABASE=kantingo
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Lanjutkan dengan perintah berikut:
 
-## Code of Conduct
+```bash
+php artisan migrate
+php artisan storage:link
+npm install
+npm run build
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Buka `http://127.0.0.1:8000` di browser.
 
-## Security Vulnerabilities
+## Membuat Akun
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. Daftar akun baru lewat halaman Register (akun baru berperan sebagai pembeli).
+2. Untuk mengubah peran menjadi admin atau penjual, gunakan `php artisan tinker`:
 
-## License
+```php
+\App\Models\User::where('email', 'email@contoh.com')->update(['role' => 'admin']);
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+3. Admin membuat kantin dan menghubungkannya dengan akun penjual lewat menu Data Kantin.
+
+## Alur Penggunaan
+
+1. Admin membuat kategori dan kantin, lalu penjual menambahkan menu.
+2. Pembeli memilih menu di katalog, memasukkannya ke keranjang, lalu membuat pesanan.
+3. Penjual memproses pesanan masuk sampai berstatus selesai.
+4. Admin memantau seluruh pesanan dan statistik dari dashboard.
+
+Dibuat untuk memenuhi tugas mata kuliah Startup Digital.
