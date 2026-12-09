@@ -28,7 +28,7 @@
     @if ($peran === 'penjual' && empty($kantin))
         <div class="alert alert-warning">
             <i class="fas fa-exclamation-triangle"></i>
-            Akun Anda belum terhubung dengan kantin. Silakan hubungi admin untuk dibuatkan kantin terlebih dahulu.
+            Akun Anda belum terhubung dengan kantin ini. Silakan hubungi admin untuk dibuatkan kantin terlebih dahulu.
         </div>
     @endif
 
