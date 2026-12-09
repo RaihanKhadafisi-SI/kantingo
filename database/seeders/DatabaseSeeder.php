@@ -38,5 +38,25 @@ class DatabaseSeeder extends Seeder
                 'password' => 'password',
             ]
         );
+
+        $penjualTambahan = [
+            ['name' => 'ante pink', 'email' => 'ante-pink@kantingo.test'],
+            ['name' => 'kantin Nazif', 'email' => 'kantin-nazif@kantingo.test'],
+            ['name' => 'Kantin Bg Joe Geprek', 'email' => 'kantin-bg-joe-geprek@kantingo.test'],
+            ['name' => 'Kantin Kantin Mie Padeh Tiara', 'email' => 'kantin-kantin-mie-padeh-tiara@kantingo.test'],
+            ['name' => 'Kantin Vega', 'email' => 'kantin-vega@kantingo.test'],
+            ['name' => 'Kantin Mama Gilang', 'email' => 'kantin-mama-gilang@kantingo.test'],
+        ];
+
+        foreach ($penjualTambahan as $penjual) {
+            User::updateOrCreate(
+                ['email' => $penjual['email']],
+                [
+                    'name' => $penjual['name'],
+                    'role' => 'penjual',
+                    'password' => 'password',
+                ]
+            );
+        }
     }
 }
