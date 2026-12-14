@@ -113,6 +113,16 @@
                     </li>
                 @endif
 
+                <li class="nav-header">LAPORAN</li>
+
+                <li class="nav-item">
+                    <a href="{{ route('laporan.index') }}"
+                       class="nav-link {{ request()->routeIs('laporan.*') ? 'active' : '' }}">
+                        <i class="nav-icon fas fa-chart-bar"></i>
+                        <p>Laporan {{ ucfirst(auth()->user()->role) }}</p>
+                    </a>
+                </li>
+
             </ul>
         </nav>
     </div>

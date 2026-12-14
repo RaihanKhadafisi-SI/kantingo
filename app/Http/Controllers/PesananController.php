@@ -89,6 +89,11 @@ class PesananController extends Controller
                 foreach ($menus as $menu) {
                     $jumlah = $keranjang[$menu->id];
 
+                    // Menu hanya bisa dipesan pada hari yang sudah diatur penjual
+                    if (! in_array(Menu::hariIni(), $menu->daftarHari())) {
+                        throw new \RuntimeException($menu->nama_menu . ' tidak dijual pada hari ' . Menu::hariIni() . '.');
+                    }
+
                     if (! $menu->tersedia || $menu->stok < $jumlah) {
                         throw new \RuntimeException('Stok ' . $menu->nama_menu . ' tidak mencukupi.');
                     }

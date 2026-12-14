@@ -4,9 +4,25 @@
 @section('judul', 'Katalog Menu')
 
 @section('content')
+    {{-- Tanggal dan jam pemesanan --}}
+    <div class="alert alert-info">
+        <i class="fas fa-clock"></i> Waktu pemesanan: <strong id="waktu"></strong>
+    </div>
+
+    {{-- Menu per hari --}}
+    <div class="mb-3">
+        @foreach (\App\Models\Menu::HARI as $h)
+            <a href="{{ request()->fullUrlWithQuery(['hari' => $h, 'page' => null]) }}"
+               class="btn btn-sm mb-1 {{ $hari === $h ? 'btn-primary' : 'btn-outline-primary' }}">
+                {{ $h }}{{ $h === $hariIni ? ' (hari ini)' : '' }}
+            </a>
+        @endforeach
+    </div>
+
     <div class="card card-primary card-outline">
         <div class="card-body">
             <form method="GET" action="{{ route('katalog.index') }}" class="form-inline">
+                <input type="hidden" name="hari" value="{{ $hari }}">
                 <input type="text" name="cari" value="{{ request('cari') }}"
                        class="form-control mr-2 mb-2" placeholder="Cari nama menu...">
 
@@ -62,12 +78,20 @@
                         @endif
 
                         <div class="mt-auto">
+                            @if ($menu->adaPadaHari($hari))
+                                <span class="badge badge-success mb-2">Tersedia hari {{ $hari }}</span>
+                            @else
+                                <span class="badge badge-danger mb-2">Tidak tersedia hari {{ $hari }}</span>
+                            @endif
+                            <small class="d-block text-muted mb-1">
+                                Dijual: {{ $menu->hari_tersedia ? implode(', ', $menu->daftarHari()) : 'setiap hari' }}
+                            </small>
                             <h5 class="text-success font-weight-bold mb-1">
                                 Rp {{ number_format($menu->harga, 0, ',', '.') }}
                             </h5>
                             <small class="text-muted d-block mb-2">Stok: {{ $menu->stok }}</small>
 
-                            @if (Route::has('keranjang.tambah'))
+                            @if ($hari === $hariIni && $menu->adaPadaHari())
                                 <form action="{{ route('keranjang.tambah') }}" method="POST" class="form-inline">
                                     @csrf
                                     <input type="hidden" name="menu_id" value="{{ $menu->id }}">
@@ -79,7 +103,7 @@
                                 </form>
                             @else
                                 <button type="button" class="btn btn-secondary btn-sm" disabled>
-                                    <i class="fas fa-cart-plus"></i> Tambah
+                                    <i class="fas fa-ban"></i> Tidak bisa dipesan
                                 </button>
                             @endif
                         </div>
@@ -89,7 +113,7 @@
         @empty
             <div class="col-12">
                 <div class="alert alert-info text-center">
-                    Belum ada menu yang tersedia.
+                    Belum ada menu.
                 </div>
             </div>
         @endforelse
@@ -99,3 +123,16 @@
         {{ $menus->links('pagination::bootstrap-4') }}
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    function jam() {
+        document.getElementById('waktu').textContent = new Date().toLocaleString('id-ID', {
+            timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long',
+            year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit'
+        }) + ' WIB';
+    }
+    jam();
+    setInterval(jam, 1000);
+</script>
+@endpush

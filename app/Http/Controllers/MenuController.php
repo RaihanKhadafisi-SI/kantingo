@@ -43,6 +43,7 @@ class MenuController extends Controller
         $data = $this->validasi($request);
         $data['kantin_id'] = $this->tentukanKantin($request);
         $data['tersedia'] = $request->boolean('tersedia');
+        $data['hari_tersedia'] = $this->susunHari($request);
 
         if ($request->hasFile('foto')) {
             $data['foto'] = $request->file('foto')->store('menu', 'public');
@@ -60,6 +61,7 @@ class MenuController extends Controller
 
         $data = $this->validasi($request);
         $data['tersedia'] = $request->boolean('tersedia');
+        $data['hari_tersedia'] = $this->susunHari($request);
 
         if ($request->user()->isAdmin()) {
             $data['kantin_id'] = $this->tentukanKantin($request);
@@ -95,6 +97,8 @@ class MenuController extends Controller
     private function validasi(Request $request): array
     {
         return $request->validate([
+            'hari' => ['nullable', 'array'],
+            'hari.*' => ['in:' . implode(',', Menu::HARI)],
             'kategori_id' => ['required', 'exists:kategoris,id'],
             'nama_menu' => ['required', 'string', 'max:120'],
             'deskripsi' => ['nullable', 'string', 'max:255'],
@@ -102,6 +106,14 @@ class MenuController extends Controller
             'stok' => ['required', 'integer', 'min:0', 'max:100000'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
+    }
+
+    // Ubah pilihan hari menjadi teks, urut Senin sampai Minggu. Kosong = setiap hari.
+    private function susunHari(Request $request): ?string
+    {
+        $pilihan = array_intersect(Menu::HARI, $request->input('hari', []));
+
+        return $pilihan ? implode(',', $pilihan) : null;
     }
 
     // Penjual otomatis memakai kantinnya sendiri, admin memilih kantin lewat formulir

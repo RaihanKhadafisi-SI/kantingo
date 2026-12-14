@@ -69,7 +69,8 @@
                             @endif
                             <th>Harga</th>
                             <th class="text-center">Stok</th>
-                            <th class="text-center">Status</th>
+                            <th>Hari Tersedia</th>
+                            <th class="text-center">Hari Ini ({{ \App\Models\Menu::hariIni() }})</th>
                             <th style="width: 130px" class="text-center">Aksi</th>
                         </tr>
                     </thead>
@@ -105,11 +106,20 @@
                                         <span class="badge badge-info">{{ $menu->stok }}</span>
                                     @endif
                                 </td>
+                                <td>
+                                    @if (! $menu->hari_tersedia)
+                                        <span class="badge badge-primary">Setiap hari</span>
+                                    @else
+                                        @foreach ($menu->daftarHari() as $hari)
+                                            <span class="badge badge-light border">{{ $hari }}</span>
+                                        @endforeach
+                                    @endif
+                                </td>
                                 <td class="text-center">
-                                    @if ($menu->tersedia)
+                                    @if ($menu->adaPadaHari())
                                         <span class="badge badge-success">Tersedia</span>
                                     @else
-                                        <span class="badge badge-secondary">Nonaktif</span>
+                                        <span class="badge badge-secondary">Tidak tersedia</span>
                                     @endif
                                 </td>
                                 <td class="text-center">
@@ -129,7 +139,25 @@
                                 </td>
                             </tr>
 
-                            {{-- Modal Edit --}}
+                        @empty
+                            <tr>
+                                <td colspan="{{ auth()->user()->isAdmin() ? 10 : 9 }}" class="text-center text-muted py-4">
+                                    Belum ada data menu.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer clearfix">
+            {{ $menus->links('pagination::bootstrap-4') }}
+        </div>
+    </div>
+
+    {{-- Modal Edit diletakkan di luar tabel supaya bisa diklik --}}
+    @foreach ($menus as $menu)
                             <div class="modal fade" id="modalEdit{{ $menu->id }}" tabindex="-1">
                                 <div class="modal-dialog modal-lg">
                                     <form action="{{ route('menu.update', $menu) }}" method="POST"
@@ -202,6 +230,18 @@
                                             </div>
 
                                             <div class="form-group">
+                                                <label class="d-block">Dijual pada hari</label>
+                                                @foreach (\App\Models\Menu::HARI as $hari)
+                                                    <div class="custom-control custom-checkbox custom-control-inline">
+                                                        <input type="checkbox" class="custom-control-input" name="hari[]" value="{{ $hari }}"
+                                                               id="hari{{ $menu->id }}_{{ $hari }}" @checked(in_array($hari, $menu->daftarHari()))>
+                                                        <label class="custom-control-label font-weight-normal" for="hari{{ $menu->id }}_{{ $hari }}">{{ $hari }}</label>
+                                                    </div>
+                                                @endforeach
+                                                <small class="d-block text-muted">Kalau tidak ada yang dicentang, menu dianggap dijual setiap hari.</small>
+                                            </div>
+
+                                            <div class="form-group">
                                                 <label>Foto Menu (kosongkan jika tidak diganti)</label>
                                                 <input type="file" name="foto" class="form-control-file" accept="image/*">
                                                 <small class="text-muted">Format JPG, PNG, atau WEBP. Maksimal 2 MB.</small>
@@ -214,22 +254,7 @@
                                     </form>
                                 </div>
                             </div>
-                        @empty
-                            <tr>
-                                <td colspan="{{ auth()->user()->isAdmin() ? 9 : 8 }}" class="text-center text-muted py-4">
-                                    Belum ada data menu.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="card-footer clearfix">
-            {{ $menus->links('pagination::bootstrap-4') }}
-        </div>
-    </div>
+    @endforeach
 
     {{-- Modal Tambah --}}
     <div class="modal fade" id="modalTambah" tabindex="-1">
@@ -294,6 +319,18 @@
                                 <label class="custom-control-label" for="tersediaBaru">Tersedia</label>
                             </div>
                         </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="d-block">Dijual pada hari</label>
+                        @foreach (\App\Models\Menu::HARI as $hari)
+                            <div class="custom-control custom-checkbox custom-control-inline">
+                                <input type="checkbox" class="custom-control-input" name="hari[]" value="{{ $hari }}"
+                                       id="hariBaru_{{ $hari }}" checked>
+                                <label class="custom-control-label font-weight-normal" for="hariBaru_{{ $hari }}">{{ $hari }}</label>
+                            </div>
+                        @endforeach
+                        <small class="d-block text-muted">Kalau tidak ada yang dicentang, menu dianggap dijual setiap hari.</small>
                     </div>
 
                     <div class="form-group">

@@ -11,9 +11,12 @@ class KatalogController extends Controller
 {
     public function index(Request $request)
     {
+        // Hari yang sedang dilihat (default hari ini)
+        $hariIni = Menu::hariIni();
+        $hari = in_array($request->hari, Menu::HARI) ? $request->hari : $hariIni;
+
+        // Semua menu ditampilkan, tersedia atau tidaknya ditandai di halaman
         $menus = Menu::with(['kantin', 'kategori'])
-            ->where('tersedia', true)
-            ->where('stok', '>', 0)
             ->when($request->filled('cari'), function ($query) use ($request) {
                 $query->where('nama_menu', 'like', '%' . $request->cari . '%');
             })
@@ -30,6 +33,6 @@ class KatalogController extends Controller
         $kategoris = Kategori::all();
         $kantins = Kantin::all();
 
-        return view('katalog.index', compact('menus', 'kategoris', 'kantins'));
+        return view('katalog.index', compact('menus', 'kategoris', 'kantins', 'hari', 'hariIni'));
     }
 }
